@@ -35,7 +35,10 @@
   const fontInc = document.getElementById('font-inc');
   const fontSizeLabel = document.getElementById('font-size-label');
   const themeDayBtn = document.getElementById('theme-day');
+  const themeSepiaBtn = document.getElementById('theme-sepia');
   const themeNightBtn = document.getElementById('theme-night');
+  const layoutSingleBtn = document.getElementById('layout-single');
+  const layoutDoubleBtn = document.getElementById('layout-double');
 
   const drawerBackdrop = document.getElementById('drawer-backdrop');
 
@@ -46,6 +49,7 @@
   let locationsReady = false;
   let fontSize = parseInt(localStorage.getItem('reader.fontSize') || '100', 10);
   let theme = localStorage.getItem('reader.theme') || 'day';
+  let layout = localStorage.getItem('reader.layout') || 'single';
   let saveTimer = null;
 
   // ---------- Library ----------
@@ -192,12 +196,14 @@
       width: '100%',
       height: '100%',
       flow: 'paginated',
-      spread: 'auto',
+      spread: layout === 'double' ? 'auto' : 'none',
     });
 
     registerThemes();
     applyFontSize();
     applyTheme();
+    applyLayout();
+    attachSwipeHandling(currentRendition);
 
     const progress = await DB.getProgress(id);
     await currentRendition.display(progress ? progress.cfi : undefined);
@@ -306,8 +312,11 @@
     currentRendition.themes.register('day', {
       body: { background: '#ffffff', color: '#1a1a1a' },
     });
+    currentRendition.themes.register('sepia', {
+      body: { background: '#f4ecd8', color: '#5b4636' },
+    });
     currentRendition.themes.register('night', {
-      body: { background: '#121212', color: '#dddddd' },
+      body: { background: '#121212', color: '#cfcfcf' },
     });
   }
 
@@ -318,8 +327,17 @@
 
   function applyTheme() {
     themeDayBtn.classList.toggle('active', theme === 'day');
+    themeSepiaBtn.classList.toggle('active', theme === 'sepia');
     themeNightBtn.classList.toggle('active', theme === 'night');
+    readerView.classList.remove('theme-day', 'theme-sepia', 'theme-night');
+    readerView.classList.add('theme-' + theme);
     if (currentRendition) currentRendition.themes.select(theme);
+  }
+
+  function applyLayout() {
+    layoutSingleBtn.classList.toggle('active', layout === 'single');
+    layoutDoubleBtn.classList.toggle('active', layout === 'double');
+    if (currentRendition) currentRendition.spread(layout === 'double' ? 'auto' : 'none');
   }
 
   fontDec.addEventListener('click', () => {
@@ -337,11 +355,51 @@
     localStorage.setItem('reader.theme', theme);
     applyTheme();
   });
+  themeSepiaBtn.addEventListener('click', () => {
+    theme = 'sepia';
+    localStorage.setItem('reader.theme', theme);
+    applyTheme();
+  });
   themeNightBtn.addEventListener('click', () => {
     theme = 'night';
     localStorage.setItem('reader.theme', theme);
     applyTheme();
   });
+  layoutSingleBtn.addEventListener('click', () => {
+    layout = 'single';
+    localStorage.setItem('reader.layout', layout);
+    applyLayout();
+  });
+  layoutDoubleBtn.addEventListener('click', () => {
+    layout = 'double';
+    localStorage.setItem('reader.layout', layout);
+    applyLayout();
+  });
+
+  // ---------- Swipe to turn pages ----------
+  function attachSwipeHandling(rendition) {
+    let startX = 0;
+    let startY = 0;
+    let startT = 0;
+
+    rendition.on('touchstart', (e) => {
+      const t = e.changedTouches ? e.changedTouches[0] : e;
+      startX = t.clientX;
+      startY = t.clientY;
+      startT = Date.now();
+    });
+
+    rendition.on('touchend', (e) => {
+      const t = e.changedTouches ? e.changedTouches[0] : e;
+      const dx = t.clientX - startX;
+      const dy = t.clientY - startY;
+      const dt = Date.now() - startT;
+      const horizontalEnough = Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2;
+      if (dt > 800 || !horizontalEnough) return;
+      if (dx < 0) rendition.next();
+      else rendition.prev();
+    });
+  }
 
   // ---------- Init ----------
   renderLibrary();
