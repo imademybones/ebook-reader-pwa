@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<title>Reader</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#1c2026" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<section id="library-view">
+  <header class="library-header">
+    <h1>My Books</h1>
+    <button id="add-book-btn" class="btn-primary">+ Add Book</button>
+    <input type="file" id="file-input" accept=".epub,application/epub+zip" multiple hidden />
+  </header>
+  <div id="book-grid" class="book-grid"></div>
+  <div id="empty-state" class="empty-state" hidden>
+    <p>No books yet.</p>
+    <p>Tap <strong>+ Add Book</strong> and pick an EPUB file to get started.</p>
+  </div>
+</section>
+
+<section id="reader-view" hidden>
+  <header id="reader-header" class="reader-header">
+    <button id="back-btn" class="icon-btn" aria-label="Back to library">&larr;</button>
+    <span id="reader-title" class="reader-title"></span>
+    <button id="toc-btn" class="icon-btn" aria-label="Table of contents">&#9776;</button>
+    <button id="settings-btn" class="icon-btn" aria-label="Display settings">Aa</button>
+  </header>
+
+  <div id="viewer-wrap">
+    <div id="viewer"></div>
+    <button id="tap-prev" class="tap-zone tap-prev" aria-label="Previous page"></button>
+    <button id="tap-next" class="tap-zone tap-next" aria-label="Next page"></button>
+  </div>
+
+  <footer id="reader-footer" class="reader-footer">
+    <input type="range" id="progress-slider" min="0" max="1000" value="0" />
+    <span id="progress-label" class="progress-label">0%</span>
+  </footer>
+
+  <aside id="toc-drawer" class="drawer" hidden>
+    <div class="drawer-header"><h2>Contents</h2><button id="toc-close" class="icon-btn">&times;</button></div>
+    <ul id="toc-list"></ul>
+  </aside>
+
+  <aside id="settings-drawer" class="drawer" hidden>
+    <div class="drawer-header"><h2>Display</h2><button id="settings-close" class="icon-btn">&times;</button></div>
+    <div class="settings-row">
+      <span>Font size</span>
+      <div class="stepper">
+        <button id="font-dec" class="icon-btn">A-</button>
+        <span id="font-size-label">100%</span>
+        <button id="font-inc" class="icon-btn">A+</button>
+      </div>
+    </div>
+    <div class="settings-row">
+      <span>Theme</span>
+      <div class="stepper">
+        <button id="theme-day" class="icon-btn">Day</button>
+        <button id="theme-night" class="icon-btn">Night</button>
+      </div>
+    </div>
+  </aside>
+</section>
+
+<div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/epub.min.js"></script>
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
