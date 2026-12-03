@@ -3,7 +3,22 @@
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch((err) => console.warn('SW register failed', err));
+      navigator.serviceWorker
+        .register('sw.js')
+        .then((reg) => {
+          reg.update();
+          setInterval(() => reg.update(), 60 * 60 * 1000);
+        })
+        .catch((err) => console.warn('SW register failed', err));
+    });
+
+    // A new service worker version just took over - reload once so the page
+    // itself (not just future network requests) reflects the latest deploy.
+    let swRefreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (swRefreshing) return;
+      swRefreshing = true;
+      window.location.reload();
     });
   }
 

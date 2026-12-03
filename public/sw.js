@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ereader-shell-v1';
+const CACHE_NAME = 'ereader-shell-v2';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -34,18 +34,19 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Network-first: always prefer the latest deployed files when online.
+  // The cache is only a fallback for offline use, never the primary source -
+  // otherwise a deploy that doesn't touch sw.js itself can go unnoticed and
+  // serve stale content indefinitely.
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
-        .then((response) => {
-          if (response.ok) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return response;
-        })
-        .catch(() => cached);
-    })
+    fetch(event.request)
+      .then((response) => {
+        if (response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
