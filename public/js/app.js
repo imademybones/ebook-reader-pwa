@@ -37,6 +37,7 @@
   const tapNext = document.getElementById('tap-next');
   const progressSlider = document.getElementById('progress-slider');
   const progressLabel = document.getElementById('progress-label');
+  const pageLabel = document.getElementById('page-label');
 
   const tocBtn = document.getElementById('toc-btn');
   const tocDrawer = document.getElementById('toc-drawer');
@@ -193,6 +194,7 @@
     currentId = id;
     locationsReady = false;
     readerTitle.textContent = record.title;
+    pageLabel.textContent = '';
 
     libraryView.hidden = true;
     readerView.hidden = false;
@@ -231,6 +233,9 @@
         progressSlider.value = Math.round(progress.percentage * 1000);
         progressLabel.textContent = Math.round(progress.percentage * 100) + '%';
       }
+      const current = currentRendition.currentLocation();
+      const cfi = (progress && progress.cfi) || (current && current.start && current.start.cfi);
+      if (cfi) updatePageLabel(cfi);
     });
 
     currentBook.loaded.navigation.then((nav) => {
@@ -251,6 +256,20 @@
     });
   }
 
+  function updatePageLabel(cfi) {
+    if (!locationsReady || !currentBook) {
+      pageLabel.textContent = '';
+      return;
+    }
+    const total = currentBook.locations.length();
+    if (!total) {
+      pageLabel.textContent = '';
+      return;
+    }
+    const index = currentBook.locations.locationFromCfi(cfi);
+    pageLabel.textContent = `Page ${index + 1} of ${total}`;
+  }
+
   function onRelocated(location) {
     if (!currentId) return;
     const cfi = location.start.cfi;
@@ -262,6 +281,8 @@
       progressSlider.value = Math.round(percentage * 1000);
       progressLabel.textContent = Math.round(percentage * 100) + '%';
     }
+
+    updatePageLabel(cfi);
 
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {

@@ -157,6 +157,7 @@ button { font-family: inherit; cursor: pointer; }
   border-top: 1px solid #333;
 }
 .reader-footer input[type="range"] { flex: 1; }
+.page-label { font-size: 13px; color: #aaa; white-space: nowrap; }
 .progress-label { font-size: 13px; color: #aaa; width: 48px; text-align: right; }
 
 .drawer-backdrop {
